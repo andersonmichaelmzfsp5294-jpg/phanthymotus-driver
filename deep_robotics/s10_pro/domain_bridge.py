@@ -301,12 +301,15 @@ def _run_publisher(messages, profile, domain, lane, queue_depth=1):
     from rclpy.serialization import deserialize_message
     from sensor_msgs.msg import CompressedImage
     from std_msgs.msg import String, UInt8MultiArray
-    from audio_msgs.msg import AudioChunk
-
     types = {"std_msgs/msg/String": String,
              "std_msgs/msg/UInt8MultiArray": UInt8MultiArray,
-             "sensor_msgs/msg/CompressedImage": CompressedImage,
-             "audio_msgs/msg/AudioChunk": AudioChunk}
+             "sensor_msgs/msg/CompressedImage": CompressedImage}
+    try:
+        from audio_msgs.msg import AudioChunk
+    except ImportError:
+        pass
+    else:
+        types["audio_msgs/msg/AudioChunk"] = AudioChunk
     rclpy.init(domain_id=domain)
     node = Node(f"s10_pro_core_{lane}")
     qos = QoSProfile(depth=max(1, int(queue_depth)), reliability=ReliabilityPolicy.BEST_EFFORT)

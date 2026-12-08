@@ -7,7 +7,10 @@ import json
 import threading
 import time
 
-from basic_server import BasicServerClient
+if __package__:
+    from .basic_server import BasicServerClient
+else:
+    from basic_server import BasicServerClient
 from common.vendor_runtime import action_schema, jsonable, tool
 
 

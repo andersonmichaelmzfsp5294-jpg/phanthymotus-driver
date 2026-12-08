@@ -1,0 +1,20 @@
+mcp_port: 15760
+name: DEEP Robotics Lynx M20 Pro Driver
+ros_namespace: lynx_m20_pro
+model_variant: pro
+ros:
+  robot_domain_id: 0
+  core_domain_id: 42
+  robot_interface: eth0
+  robot_network_cidr: 10.21.31.0/24
+  core_profile: /opt/phanthy-motus/dds-local.xml
+basic_server:
+  enabled: true
+  host: 10.21.31.103
+  tcp_port: 30001
+  timeout: 1.5
+topics:
+  imu: /IMU
+  joints: /JOINTS_DATA
+  motion_info: /MOTION_INFO
+stale_after_s: 2.0

@@ -1,0 +1,21 @@
+id: deep-robotics-lynx-m20-pro-driver
+name: DEEP Robotics Lynx M20 Pro Driver
+category: driver
+hardware_provider: deep-robotics
+hardware_model: lynx-m20-pro
+image_name: deep-robotics-lynx-m20-pro
+port: 15760
+mcp_url: http://localhost:15760/mcp
+description: M20 Pro read-only motion, IMU, joint and diagnostic state; isolated robot and Agent Core DDS domains
+build_context_extras:
+  - ../../common
+  - ../lynx_m20
+  - ../s10_pro
+cards:
+  - { name: imu, type: sensor }
+  - { name: joints, type: sensor }
+  - { name: motion_info, type: sensor }
+  - { name: state, type: sensor }
+  - { name: errors, type: sensor }
+  - { name: capabilities, type: sensor }
+  - { name: ros_graph, type: sensor }
