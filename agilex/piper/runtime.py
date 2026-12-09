@@ -328,7 +328,8 @@ class PiperRuntime:
             "connected": self.driver is not None and not self.closed,
             "feedback_time": None, "fresh": False, "joints_deg": None,
             "joint_limits_deg": None, "control_mode": None, "enabled": None,
-            "gripper": None, "faults": None, "motion_enabled": self.motion_enabled,
+            "gripper": None, "faults": None, "controller_motion_status": None,
+            "motion_enabled": self.motion_enabled,
             "busy": self.gate.locked(), "active_card": self.active_card,
             "active_object": self.active_object, "active_action": getattr(self, "active_action", None),
             "last_actions": deepcopy(dict(self.last_actions)),
@@ -367,6 +368,13 @@ class PiperRuntime:
                                       "error_code": state.error_code, "motor_faults": list(state.motor_faults)})
             except Exception as exc:
                 result["reasons"]["feedback"] = str(exc)
+            try:
+                status = self.driver.arm.GetArmStatus()
+                if not math.isfinite(status.time_stamp) or not 0 <= time.time() - status.time_stamp <= .25:
+                    raise RuntimeError("Controller status feedback is stale")
+                result["controller_motion_status"] = int(status.arm_status.motion_status)
+            except Exception as exc:
+                result["reasons"]["controller_motion_status"] = str(exc)
             try:
                 result["joint_limits_deg"] = [list(pair) for pair in self.driver.joint_bounds_deg()]
             except Exception as exc:
