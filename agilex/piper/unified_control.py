@@ -431,8 +431,21 @@ class UnifiedControlPlugin(IntentControlPlugin):
         snapshot['return_preset_configured'] = snapshot['capabilities']['return_preset']['available']
         snapshot['tcp_verified'] = snapshot['capabilities']['pose']['available']
         status = (snapshot.get('faults') or {}).get('arm_status', '')
+        arrival = snapshot.get('controller_motion_status')
+        fault_recovery = status.startswith(('NO_SOLUTION', 'SINGULARITY_POINT', 'TARGET_POS_EXCEEDS_LIMIT'))
+        if fault_recovery:
+            reason = 'controller_fault'
+        elif not snapshot.get('fresh') or arrival not in (0, 1):
+            reason = 'feedback_unavailable'
+        elif snapshot.get('busy'):
+            reason = 'operation_active'
+        elif not status.startswith('NORMAL') or (snapshot.get('faults') or {}).get('error_code'):
+            reason = 'controller_not_ready'
+        else:
+            reason = 'target_reached' if arrival == 0 else 'target_not_reached'
         snapshot['controller_recovery'] = {
-            'required': status.startswith(('NO_SOLUTION', 'SINGULARITY_POINT', 'TARGET_POS_EXCEEDS_LIMIT')),
+            'required': fault_recovery or reason == 'target_not_reached',
+            'reason': reason, 'motion_status': arrival,
             'controller_status': status, 'automatic': False,
             'guidance': 'Stop automated control. SDK controller reset releases motor torque; '
                         'the arm must be supported by an on-site operator before recovery. '
