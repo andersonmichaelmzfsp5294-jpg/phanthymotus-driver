@@ -45,8 +45,9 @@ def failure_feedback(driver):
 
 def require_controller_idle(driver):
     if int(_status(driver).arm_status.motion_status) != 0:
-        error = RuntimeError('The controller still reports motion from a previous trajectory. '
-                             'Wait for stationary feedback before starting another action; no new command was sent.')
+        error = RuntimeError('Controller target not reached or arrival unknown. '
+                             'This status does not establish physical motion. '
+                             'Confirm arrival before starting another action; no new command was sent.')
         error.failure_code = 'controller_still_moving'
         raise error
 
